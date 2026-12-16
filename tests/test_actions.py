@@ -68,6 +68,22 @@ def test_action_passes_the_token_and_no_empty_arguments(action_path: pathlib.Pat
 
 
 @pytest.mark.ai_generated
+def test_populate_passes_the_status_through_and_derives_it_by_default() -> None:
+    """
+    An unset `status` still reaches the CLI as `--status ""`, since `args` cannot drop an entry.
+
+    Historia reads an empty status as unset and derives each item's status, so the default must stay
+    empty rather than name a column.
+    """
+    action = yaml.safe_load((_REPOSITORY_ROOT / "project-populate" / "action.yml").read_text(encoding="utf-8"))
+    arguments = action["runs"]["args"]
+
+    status_index = arguments.index("--status")
+    assert arguments[status_index + 1] == "${{ inputs.status }}"
+    assert action["inputs"]["status"]["default"] == ""
+
+
+@pytest.mark.ai_generated
 def test_composite_action_reaches_its_siblings_by_major_tag() -> None:
     """
     The composite reaches its siblings by full reference, since `uses:` accepts no expressions.
