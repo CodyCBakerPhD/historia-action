@@ -60,7 +60,8 @@ def test_action_passes_the_token_and_no_empty_arguments(action_path: pathlib.Pat
     # S105: an unevaluated Actions expression that forwards the input, not a credential.
     assert action["runs"]["env"]["GITHUB_TOKEN"] == "${{ inputs.token }}"  # noqa: S105
     # Docker actions pass every entry of `args` through as its own argv element, including empty
-    # strings, which the CLI would reject. Every optional input therefore needs a default.
+    # strings. Every optional input therefore needs a default, and it may be empty only where the
+    # CLI reads empty as unset, as `status` does.
     for argument in action["runs"]["args"]:
         assert argument != ""
     for name, specification in action["inputs"].items():
