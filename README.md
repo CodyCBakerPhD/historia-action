@@ -22,7 +22,7 @@ jobs:
       issues: write
 
     steps:
-      - uses: CodyCBakerPhD/historia-action@v6
+      - uses: CodyCBakerPhD/historia-action@v7
         with:
           username: CodyCBakerPhD
           project-url: https://github.com/users/CodyCBakerPhD/projects/1
@@ -102,8 +102,10 @@ The composite is built from three narrower actions, each wrapping one command. U
 | `project-populate` | `historia project populate` |
 | `project-update-dates` | `historia project update dates` |
 
+`project-populate` takes an optional `status` that every added item gets, such as a triage column. Left empty, each item's status is derived from its type and state.
+
 ```yaml
-- uses: CodyCBakerPhD/historia-action/update-github@v6
+- uses: CodyCBakerPhD/historia-action/update-github@v7
   with:
     directory: history
     username: CodyCBakerPhD
@@ -116,7 +118,7 @@ The composite is built from three narrower actions, each wrapping one command. U
 Populating already sets the dates on each item it adds, so a scheduled update does not need this to keep new items right. What it catches is items whose dates moved after they were added, mostly ones closed since. That is worth its own step rather than a place in the composite:
 
 ```yaml
-- uses: CodyCBakerPhD/historia-action/project-update-dates@v6
+- uses: CodyCBakerPhD/historia-action/project-update-dates@v7
   with:
     url: https://github.com/users/CodyCBakerPhD/projects/1
     recency: "7"
@@ -135,6 +137,6 @@ Populating already sets the dates on each item it adds, so a scheduled update do
 A full pass over every item is a different job. It is what a first run needs, or a board whose items predate the date fields, and it is deliberate enough to run by hand:
 
 ```bash
-docker run --rm -e GITHUB_TOKEN ghcr.io/codycbakerphd/historia:0.15.0 \
+docker run --rm -e GITHUB_TOKEN ghcr.io/codycbakerphd/historia:0.15.4 \
   project update dates --url https://github.com/users/CodyCBakerPhD/projects/1
 ```

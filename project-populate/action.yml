@@ -12,13 +12,17 @@ inputs:
     description: Days after an item's creation date to use as the placeholder end date while it is still open.
     required: false
     default: "180"
+  status:
+    description: Status to give every item added, such as a triage column. Left empty, each item's status is derived from its type and state.
+    required: false
+    default: ""
   token:
     description: GitHub token used to authenticate API requests.
     required: true
 
 runs:
   using: docker
-  image: docker://ghcr.io/codycbakerphd/historia:0.15.0
+  image: docker://ghcr.io/codycbakerphd/historia:0.15.4
   env:
     GITHUB_TOKEN: ${{ inputs.token }}
   args:
@@ -30,5 +34,8 @@ runs:
     - ${{ inputs.url }}
     - --placeholder
     - ${{ inputs.placeholder }}
+    # Always passed, since `args` cannot drop an entry. Historia reads an empty status as unset.
+    - --status
+    - ${{ inputs.status }}
     # An action always runs headless, so the confirmation prompt is never answerable.
     - --yes
